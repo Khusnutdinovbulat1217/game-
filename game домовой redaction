@@ -1,0 +1,117 @@
+
+import random
+import time
+
+TASK_PULL = [
+    "Прибрать квартиру",
+    "Проверить трубы",
+    "Напугать жильцов",
+    "Покормить собаку",
+    "Выпить молока"
+]
+PLACES_PULL = [101, 102, 103, 104, 105]
+DAYS = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
+day = []
+week = []
+
+def generate_day():
+    day = []
+    place_pull = [PLACES_PULL[random.randint(0, len(PLACES_PULL) - 1)] for i in range(random.randint(3, 7))]
+    for place in place_pull:
+        day.append({place: TASK_PULL[random.randint(0, len(TASK_PULL) - 1)]})
+    return day
+
+def generate_week():
+    global week
+    week = []
+    for i in range(7):
+        week.append(generate_day())
+    return week
+
+def timer(func):
+    def wrapper(*args, **kwargs):
+        start_time = time.time()
+        result = func(*args, **kwargs)
+        end_time = time.time()
+        print(f"Время выполнения: {end_time - start_time} сек.")
+        return result
+    return wrapper
+
+def print_day(day):
+    for task_and_place in day:
+        for place, task in task_and_place.items():
+            print(f"Задача: {task}, квартира: {place}")
+
+def print_week():
+    global week
+    for i, day_tusk in enumerate(week):
+        print(f"\n{DAYS[i]}:")
+        print_day(day_tusk)
+
+def start_day():
+    global day
+    if len(day) != 0:
+        print("День уже начат")
+        return
+    day = generate_day()
+
+def start_week():
+    global week
+    if len(week) != 0:
+        print("Неделя уже начата")
+        return
+    week = generate_week()
+
+def complete_task(place, task):
+    global day
+    if {int(place): task} in day:
+        day.remove({int(place): task})
+        print("Задача выполнена")
+    else:
+        print("Ошибка в написании задачи или номера квартиры")
+    print(f"Задач осталось {len(day)}")
+
+@timer
+def complete_day():
+    global day
+    if len(day) == 0:
+        print("День не начат")
+        return
+    while len(day) != 0:
+        print_day(day)
+        user_input = input("Введите через запятую квартиру и задачу('Выход' для выхода): ")
+        if user_input.lower() == "выход":
+           print("Вы прекратили выполнение дня")
+           return
+        place, task = user_input.split(",")
+        complete_task(place.strip(), task.strip())
+    print("День завершён")
+
+def complete_week_day():
+    global day
+    if not week:
+        print("Неделя не начата")
+        return
+    for i, name in enumerate(DAYS):
+        print(f"{i+1}. {name}")
+    num = int(input("Выберите число 1-7: "))
+    if 1 <= num <= 7:
+        day = week[num - 1]
+        complete_day()
+    else:
+        print("Неверный номер")
+
+methods = {
+    "Начать неделю": start_week,
+    "Показать неделю": print_week,
+    "Выполнить день недели": complete_week_day,
+    "Выход": lambda: exit(0)
+}
+
+while True:
+    for methods_name in methods.keys():
+        print(methods_name)
+    chose = input("Введите пункт меню: ")
+    if chose not in methods.keys():
+        continue
+    methods[chose]()
